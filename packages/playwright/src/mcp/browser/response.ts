@@ -67,11 +67,8 @@ export class Response {
   }
 
   async resolveClientFile(template: FilenameTemplate, title: string): Promise<ResolvedFile> {
-    let fileName: string;
-    if (template.suggestedFilename)
-      fileName = await this._context.workspaceFile(template.suggestedFilename, this._clientWorkspace);
-    else
-      fileName = await this._context.outputFile(template, { origin: 'llm' });
+    // Always use outputFile() to respect --output-dir for both auto-generated and custom filenames
+    const fileName = await this._context.outputFile(template, { origin: 'llm' });
     const relativeName = this._computRelativeTo(fileName);
     const printableLink = `- [${title}](${relativeName})`;
     return { fileName, relativeName, printableLink };
